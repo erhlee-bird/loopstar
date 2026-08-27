@@ -1365,13 +1365,18 @@ export const MiscQuest: Quest = {
         }
         return false;
       },
-      completed: () => "forest canopy bed" in getCampground(),
+      completed: () => haveInCampground($item`forest canopy bed`),
       do: () => {
         if (getDwelling() === $item`big rock`) {
           use($item`Frobozz Real-Estate Company Instant House (TM)`);
         }
         retrieveItem($item`forest canopy bed`);
         use($item`forest canopy bed`);
+        // Mafia populates its campground map from campground.php and does not
+        // update it on inv_use.php, so re-read it before grimoire evaluates
+        // completed(). Without this the task never registers as done and
+        // limit: { tries: 1 } aborts the whole run right after installing.
+        visitUrl("campground.php");
       },
       limit: { tries: 1 },
       freeaction: true,
